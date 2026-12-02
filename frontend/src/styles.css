@@ -489,3 +489,101 @@ th {
   font-size: 0.85rem;
   margin-left: 8px;
 }
+
+/* ---------- motivation quote ---------- */
+.quote {
+  margin: 16px 0 6px;
+  padding: 16px 22px;
+  border-left: 4px solid var(--accent-2);
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(90deg, rgba(56, 214, 165, 0.1), transparent);
+}
+.quote p {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-style: italic;
+}
+.quote cite {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.quote .btn {
+  margin-top: 10px;
+}
+
+/* ---------- settings ---------- */
+.settings-panel {
+  max-width: 640px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.setting-row h4 {
+  margin: 0 0 2px;
+}
+.setting-row p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.row.left {
+  justify-content: flex-start;
+}
+.switch {
+  position: relative;
+  display: block;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  flex: none;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.switch span {
+  position: absolute;
+  inset: 0;
+  background: var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.switch span::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 4px;
+  top: 4px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.switch input:checked + span {
+  background: var(--accent-2);
+}
+.switch input:checked + span::before {
+  transform: translateX(22px);
+}
+.switch input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn.icon {
+  padding: 3px 9px;
+}
+.btn.icon.off {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
