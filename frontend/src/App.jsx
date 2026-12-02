@@ -6,6 +6,7 @@ import Home from './pages/Home.jsx';
 import FallGame from './pages/FallGame.jsx';
 import MeaningGame from './pages/MeaningGame.jsx';
 import History from './pages/History.jsx';
+import Settings from './pages/Settings.jsx';
 import Admin from './pages/Admin.jsx';
 
 function Protected({ children, admin = false }) {
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/fall" element={<FallGame />} />
         <Route path="/meaning" element={<MeaningGame />} />
         <Route path="/history" element={<History />} />
+        <Route path="/settings" element={<Settings />} />
         <Route
           path="/admin"
           element={
