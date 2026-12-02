@@ -30,4 +30,9 @@ public class User {
 
     @Column(nullable = false)
     private Instant createdAt = Instant.now();
+
+    /** Audio settings per account. Nullable so existing rows keep working (null = enabled). */
+    private Boolean musicEnabled;
+
+    private Boolean soundEnabled;
 }
