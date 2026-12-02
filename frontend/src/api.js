@@ -65,6 +65,10 @@ export const api = {
   saveScore: (payload) => request('/api/scores', { method: 'POST', body: payload }),
   myScores: () => request('/api/scores/me'),
 
+  getSettings: () => request('/api/settings/me'),
+  saveSettings: (s) =>
+    request('/api/settings/me', { method: 'PUT', body: { musicEnabled: s.musicEnabled, soundEnabled: s.soundEnabled } }),
+
   admin: {
     roots: () => request('/api/admin/roots'),
     addRoot: (name) => request('/api/admin/roots', { method: 'POST', body: { name } }),
