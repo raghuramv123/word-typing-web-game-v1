@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { sound } from '../sound';
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -60,6 +61,7 @@ export default function MeaningGame() {
 
   function finish(correct, wrong) {
     setStep('done');
+    sound.finish();
     if (savedRef.current || correct === 0) return;
     savedRef.current = true;
     const score = Math.max(0, correct * 10 - wrong);
@@ -91,16 +93,21 @@ export default function MeaningGame() {
           if (st === 'word') {
             st = 'meaning';
             t = 0;
+            sound.word();
           } else {
             d += 1; // word + meaning typed -> card disappears, next appears
             idx += 1;
             st = 'word';
             t = 0;
+            sound.success();
           }
+        } else {
+          sound.key();
         }
       } else {
         m += 1;
         wrong = true;
+        sound.wrong();
       }
     }
 
