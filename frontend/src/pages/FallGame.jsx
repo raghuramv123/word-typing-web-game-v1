@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import { sound } from '../sound';
 
 // ---- Tunable game constants -------------------------------------------------
 const SLOTS = 8; // container capacity – game ends when 8 blocks are inside
 const BLOCK_H = 44; // height of a block / one container slot (px)
 const FALL_H = 270; // height of the free-fall zone above the container (px)
-const LAND_Y = FALL_H - BLOCK_H; // block bottom touches the container rim here
-const START_SPEED = 32; // px / second
-const MIN_SPEED = 12;
-const MAX_SPEED = 160;
+const START_SPEED = 55; // px / second
+const MIN_SPEED = 22;
+const MAX_SPEED = 240;
 const SPEED_UP = 1.03; // +3% after every correct word (word + space)
 const SLOW_DOWN = 0.88; // -12% every time a block lands (missed)
+
+// Y position where a falling block comes to rest when `n` blocks are already inside the container.
+// The block keeps falling (and can be typed) until it touches the container floor or the top of the stack.
+const restY = (n) => FALL_H + (SLOTS - 1 - n) * BLOCK_H + 3;
 
 const shuffle = (arr) => {
   const a = [...arr];
@@ -98,18 +102,22 @@ export default function FallGame() {
     const b = s.block;
     b.y += s.speed * dt;
 
-    if (b.y >= LAND_Y) {
-      // Block touched the container: it stays inside exactly as it is.
-      s.landed.push({ word: b.word, typed: b.typed });
+    // The block lands only when it touches the container floor or the previous (failed) word below it.
+    const rest = restY(s.landed.length);
+    if (b.y >= rest) {
+      b.y = rest;
+      s.landed.push({ word: b.word, typed: b.typed }); // stays exactly as it is
       s.missed += 1;
       s.speed = Math.max(MIN_SPEED, s.speed * SLOW_DOWN); // slow down after a miss
+      sound.land();
       if (s.landed.length >= SLOTS) {
         s.over = true;
+        sound.gameOver();
         setFrame((f) => f + 1);
         setStatus('over');
         return;
       }
-      s.block = nextBlock(s, pool.current);
+      s.block = nextBlock(s, pool.current); // typing now goes to the next block
     }
     setFrame((f) => f + 1);
     raf.current = requestAnimationFrame(loop);
@@ -133,6 +141,7 @@ export default function FallGame() {
     game.current = s;
     setSaveMsg('');
     setStatus('playing');
+    sound.start();
     cancelAnimationFrame(raf.current);
     raf.current = requestAnimationFrame(loop);
     setTimeout(() => inputRef.current?.focus(), 0);
@@ -150,14 +159,21 @@ export default function FallGame() {
       if (b.stage === 'word') {
         if (ch.toLowerCase() === b.word[b.typed].toLowerCase()) {
           b.typed += 1; // letter gets "selected"
-          if (b.typed === b.word.length) b.stage = 'space'; // word done -> block now asks for SPACE
+          if (b.typed === b.word.length) {
+            b.stage = 'space'; // word done -> block now asks for SPACE
+            sound.word();
+          } else {
+            sound.key();
+          }
         } else {
           s.flash = performance.now();
+          sound.wrong();
         }
       } else if (ch === ' ') {
         s.correct += 1;
         s.score += 10 + b.word.length;
         s.speed = Math.min(MAX_SPEED, s.speed * SPEED_UP); // slightly faster
+        sound.success();
         s.block = nextBlock(s, pool.current); // next block starts from the top
       }
     }
@@ -252,8 +268,8 @@ export default function FallGame() {
               <>
                 <h3>Ready?</h3>
                 <p>
-                  Type the falling word. When it turns into <kbd>SPACE</kbd>, press the space bar. Let 8 blocks pile into
-                  the container and the game ends.
+                  Type the falling word. When it turns into <kbd>SPACE</kbd>, press the space bar. You can keep typing
+                  until the block touches the container or the word below it. Let 8 blocks pile up and the game ends.
                 </p>
                 <button className="btn" onClick={start}>
                   Start
