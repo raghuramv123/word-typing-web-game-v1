@@ -37,6 +37,8 @@ public final class Dtos {
             @Min(0) @Max(100000) int missed,
             Long rootId) {}
 
+    public record SettingsDto(Boolean musicEnabled, Boolean soundEnabled) {}
+
     public record ScoreDto(Long id, String game, int score, int correct, int missed,
                            String rootName, Instant createdAt) {}
 }
